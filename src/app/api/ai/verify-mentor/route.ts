@@ -98,15 +98,27 @@ export async function POST(request: Request) {
             { status: 400 }
           );
         }
-        const buffer = new Uint8Array(await pdfFile.arrayBuffer());
-        const extracted = await extractText(buffer);
-        const pdfText = Array.isArray(extracted.text)
-          ? extracted.text.join("\n")
-          : String(extracted.text || "");
-        resumeText = [resumeText, pdfText]
-          .filter(Boolean)
-          .join("\n\n")
-          .slice(0, 4500);
+        try {
+          const buffer = new Uint8Array(await pdfFile.arrayBuffer());
+          const extracted = await extractText(buffer);
+          const pdfText = Array.isArray(extracted.text)
+            ? extracted.text.join("\n")
+            : String(extracted.text || "");
+          resumeText = [resumeText, pdfText]
+            .filter(Boolean)
+            .join("\n\n")
+            .slice(0, 4500);
+        } catch {
+          if (!resumeText && !linkedinUrl && !portfolioUrl) {
+            return NextResponse.json(
+              {
+                error:
+                  "Could not read text from that PDF. Try pasting your resume bullets or adding a LinkedIn/portfolio link instead.",
+              },
+              { status: 400 }
+            );
+          }
+        }
       }
     } else {
       const body = await request.json();
