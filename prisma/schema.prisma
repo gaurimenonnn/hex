@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String                @id @default(cuid())
+  email                String                @unique
+  passwordHash         String?
+  name                 String
+  major                String                @default("")
+  gradYear             Int?
+  goal                 String                @default("exploring")
+  industries           String                @default("[]")
+  onboarded            Boolean               @default(false)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  mentorProfile        MentorProfile?
+  verificationLogs     VerificationLog[]
+  sentMatches          MatchRequest[]        @relation("RequesterMatches")
+  mockInterviewPosts   MockInterviewPost[]
+  mockInterviewBookings MockInterviewBooking[]
+
+  @@map("Users")
+}
+
+model MentorProfile {
+  id                  String         @id @default(cuid())
+  userId              String         @unique
+  industry            String         @default("Tech & Software")
+  roleTrack           String
+  verifiedRole        String
+  company             String         @default("")
+  headline            String
+  experienceSummary   String
+  linkedinUrl         String?
+  portfolioUrl        String?
+  aiVerified          Boolean        @default(false)
+  confidenceScore     Int            @default(0)
+  verificationSummary String         @default("")
+  isAvailable         Boolean        @default(true)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matchRequests       MatchRequest[]
+
+  @@map("MentorProfiles")
+}
+
+model VerificationLog {
+  id                  String   @id @default(cuid())
+  userId              String
+  submittedRole       String
+  submittedSummary    String
+  submittedUrl        String?
+  resumeExcerpt       String?
+  approved            Boolean
+  verifiedRole        String
+  confidenceScore     Int
+  verificationSummary String
+  feedback            String
+  createdAt           DateTime @default(now())
+
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("VerificationLogs")
+}
+
+model MatchRequest {
+  id              String        @id @default(cuid())
+  requesterId     String
+  mentorProfileId String
+  promptTopic     String
+  customNote      String        @default("")
+  status          String        @default("Pending")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  requester       User          @relation("RequesterMatches", fields: [requesterId], references: [id], onDelete: Cascade)
+  mentorProfile   MentorProfile @relation(fields: [mentorProfileId], references: [id], onDelete: Cascade)
+
+  @@map("MatchRequests")
+}
+
+model CareerResource {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  category    String
+  roleTrack   String
+  description String
+  tags        String
+  content     String
+  externalUrl String?
+  fileName    String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@map("CareerResources")
+}
+
+model MockInterviewPost {
+  id                String                 @id @default(cuid())
+  authorId          String
+  company           String
+  role              String
+  industry          String                 @default("Tech & Software")
+  interviewType     String
+  notes             String                 @default("")
+  availabilitySlots String
+  isOpen            Boolean                @default(true)
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  author            User                   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  bookings          MockInterviewBooking[]
+
+  @@map("MockInterviewPosts")
+}
+
+model MockInterviewBooking {
+  id           String            @id @default(cuid())
+  postId       String
+  partnerId    String
+  selectedSlot String
+  note         String            @default("")
+  status       String            @default("Scheduled")
+  createdAt    DateTime          @default(now())
+
+  post         MockInterviewPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  partner      User              @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@map("MockInterviewBookings")
+}
+
+model AiUsageLedger {
+  id        String   @id @default(cuid())
+  bucketKey String   @unique
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@map("AiUsageLedgers")
+}
+
+model LiveIntelCache {
+  id        String   @id @default(cuid())
+  cacheKey  String   @unique
+  payload   String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("LiveIntelCaches")
+}
