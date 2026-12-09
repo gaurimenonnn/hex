@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { HexLogo } from "./HexLogo";
 
@@ -32,15 +33,23 @@ export function AppFooter() {
           </p>
         </div>
 
-        <a
-          href="https://forms.gle/Sjb9ic87p2r6o1nr8"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 text-sm font-medium text-[var(--text-primary)] hover:text-[#FBAC07] transition-colors"
-        >
-          Feedback
-          <ArrowUpRight className="h-3.5 w-3.5 text-[#FBAC07]" />
-        </a>
+        <div className="flex items-center gap-5">
+          <Link
+            href="/privacy"
+            className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            Privacy
+          </Link>
+          <a
+            href="https://forms.gle/Sjb9ic87p2r6o1nr8"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-sm font-medium text-[var(--text-primary)] hover:text-[#FBAC07] transition-colors"
+          >
+            Feedback
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#FBAC07]" />
+          </a>
+        </div>
       </div>
     </footer>
   );
