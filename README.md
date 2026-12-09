@@ -1,6 +1,8 @@
 # Hex
 
 > **Public Review Replica:** This repository is a public replica of the Georgia Tech campus pilot configured with standard Google account authentication instead of Georgia Tech SSO/domain restrictions. It is published specifically for technical review and broader feedback gathering outside Georgia Tech prior to wider launch.
+>
+> **Live Prototype (Google Cloud Run):** https://hex-19199197971.us-central1.run.app
 
 Hex is a full-stack career discovery, peer mentoring, and mock interview platform built with Next.js 15, Prisma, and the Google Gemini API. It helps university students across 32 majors explore 24 internship and new-grad tracks spanning 9 industries, pull live recruiting intelligence via Google Search Grounding, practice interviews with Gemini, and connect with AI-vetted peer mentors.
 
